@@ -22,7 +22,7 @@ const progNivel=(id,nv)=>{ const p=store.prog[id]; return p&&p.niv&&p.niv[nv]?p.
 const ROMANOS=['I','II','III','IV','V','VI','VII','VIII','IX'];
 function renderPortada(){
   const total=EJ.reduce((s,e)=>s+(store.prog[e.id]?store.prog[e.id].n:0),0);
-  $('#app').innerHTML=`<section aria-labelledby="hTemas"><h2 id="hTemas" class="sec">Temas del curso</h2>
+  $('#app').innerHTML=`<section aria-labelledby="hTemas"><div class="portcab"><h2 id="hTemas" class="sec">Temas del curso</h2><button type="button" class="btn play" data-pres>${icono('play')}<span>Ver la presentación</span></button></div>
     <ol class="temas">${PROGRAMA.map(t=>{ const p=progTema(t.n); return `<li><a class="tema" href="#/tema/${t.n}">
       <span class="tnum" aria-hidden="true">${ROMANOS[t.n-1]}</span><span class="sr-only">Tema ${t.n}: </span><span class="tt">${esc(t.titulo)}</span><span class="tp">${t.puntos.map(esc).join(' · ')}</span>
       <span class="pg">${p.n?`<progress max="100" value="${pct(p)}" aria-hidden="true"></progress><span>${p.ok} de ${p.n} bien · ${pct(p)} %</span>`:'<span>Sin ejercicios todavía</span>'}</span></a></li>`; }).join('')}</ol>
@@ -139,6 +139,7 @@ function bind(){
   window.addEventListener('hashchange',()=>{ render(); const h=$('#hTema'); if(h) h.focus({preventScroll:true}); });
   $('#app').addEventListener('click',ev=>{
     const b=ev.target.closest('button'); if(!b) return;
+    if(b.hasAttribute('data-pres')){ abrirPresentacion(); return; }
     if(b.dataset.tab){ location.hash=`#/tema/${V.tema}/${b.dataset.tab}`; return; }
     if(b.dataset.nivel){ const n=intIn(+b.dataset.nivel,1,3,3); store.set.nivel[V.tema]=n; save(); $$('.nivb').forEach(c=>c.setAttribute('aria-pressed',String(c===b)));
       if(V.tab!=='resumen'){ chipsPct(); nuevo(); } say(`Nivel ${NIVELES[n-1][1].toLowerCase()}.`); return; }

@@ -49,11 +49,15 @@ eq(dmb(vacio, '?x=2&semilla=12'), false, 'con &semilla= tampoco');
 eq(dmb(vacio, '?semilla=abc'), true, 'una semilla no numérica no cuenta (como semillaURL)');
 eq(dmb({ set: { visto: 'true' }, prog: {} }, ''), true, 'solo visto === true cuenta');
 const bv = lee('js/bienvenida.js');
-ok(js.indexOf('js/bienvenida.js') === js.length - 2, 'bienvenida.js se carga justo antes de inicio.js');
+ok(js.indexOf('js/bienvenida.js') === js.length - 3 && js.indexOf('js/presentacion.js') === js.length - 2, 'bienvenida.js y presentacion.js se cargan justo antes de inicio.js');
 ok(/<dialog[^>]*id="bienv"[^>]*aria-labelledby="bvT1"/.test(html) && [1, 2, 3, 4].every(i => new RegExp(`id="bvT${i}" tabindex="-1"`).test(html)), 'el diálogo tiene título por paso, enfocable');
 ok(/id="bAyuda"/.test(html) && /abrirBienvenida/.test(bv) && /debeMostrarBienvenida\(store,location\.search\)/.test(lee('js/inicio.js')), 'se reabre desde el pie y sale sola según debeMostrarBienvenida');
 ok(/\$\('dialog\[open\]'\)/.test(lee('js/interfaz.js')), 'los atajos globales no actúan con el diálogo abierto');
 ok(!/\.style\./.test(bv), 'bienvenida.js no toca estilos en línea');
+const pr = lee('js/presentacion.js');
+ok(!/\.style\./.test(pr), 'presentacion.js no toca estilos en línea');
+ok(/<dialog[^>]*id="pres"[^>]*aria-labelledby="prT"/.test(html) && /id="prT" tabindex="-1"/.test(html) && /<dialog[^>]*id="pres"[\s\S]*?role="status"[\s\S]*?<\/dialog>/.test(html), 'la presentación es un diálogo con título enfocable y su región de anuncios');
+ok(/abrirPresentacion\(abrirBienvenida\)/.test(lee('js/inicio.js')) && /data-pres/.test(lee('js/interfaz.js')), 'sale antes de la guía la primera vez y se vuelve a ver desde la portada');
 
 suite('Sin conexión e instalable');
 const sw = lee('sw.js'), lista = [...sw.match(/const ARCHIVOS=\[([^\]]*)\]/)[1].matchAll(/'([^']+)'/g)].map(m => m[1]);
