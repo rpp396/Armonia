@@ -49,6 +49,8 @@ function cleanSet(s){
   if(isObj(s.tipo)) for(const k of Object.keys(s.tipo).slice(0,40)) if(/^[1-9]-(teoria|oido)$/.test(k)&&typeof s.tipo[k]==='string'&&s.tipo[k].length<40) o.tipo[k]=s.tipo[k];
   // visto: ya se vio (o se omitió) la bienvenida; solo cuenta true, y si no, no se guarda
   if(s.visto===true) o.visto=true;
+  // intro: los temas cuya introducción animada ya se vio ({1: true, …}); solo temas 1 a 9 con true, y si no hay ninguno, no se guarda
+  if(isObj(s.intro)){ const v={}; for(let n=1;n<=9;n++) if(has(s.intro,n)&&s.intro[n]===true) v[n]=true; if(Object.keys(v).length) o.intro=v; }
   return o;
 }
 // progreso por generador: {n: intentos, ok: aciertos, racha, mejor, niv?: {1|2|3: {n, ok}}}. `niv` es el desglose por nivel;
@@ -67,4 +69,7 @@ function save(){ try{ localStorage.setItem(KEY,JSON.stringify(store)); }catch(e)
 // sin nivel elegido, el tema empieza en avanzado
 function nivelDe(tema){ return store.set.nivel[tema]||3; }
 // la bienvenida sale sola solo la primera vez: sin la marca, sin progreso guardado y sin ?semilla= (pruebas reproducibles)
+// la introducción de un tema sale sola la primera vez: sin su marca, sin progreso guardado en ese tema y sin ?semilla=
+const debeMostrarIntro=(st,n,search)=>!(st&&st.set&&isObj(st.set.intro)&&st.set.intro[n]===true)
+  &&!(st&&isObj(st.prog)&&Object.keys(st.prog).some(k=>k.startsWith(`t${n}-`)))&&!/[?&]semilla=\d+/.test(search||'');
 const debeMostrarBienvenida=(st,search)=>!(st&&st.set&&st.set.visto===true)&&!(st&&isObj(st.prog)&&Object.keys(st.prog).length)&&!/[?&]semilla=\d+/.test(search||'');
