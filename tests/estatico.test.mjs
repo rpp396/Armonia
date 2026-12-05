@@ -57,6 +57,11 @@ suite('Introducciones de los temas');
   ok(/mirarIntro\(\)/.test(lee('js/inicio.js')) && /mirarIntro\(\)/.test(lee('js/bienvenida.js')) && /hashchange[^\n]*mirarIntro\(\)/.test(ifz), 'sale al entrar en un tema, también después de la guía');
 }
 
+{ const pr = lee('js/presentacion.js');
+  ok(/data-gesto/.test(pr) && /function prSolo/.test(pr) && /prSolo\(\+b\.dataset\.gesto\)/.test(pr), 'las marcas de la presentación y de las intros son botones que vuelven a tocar su gesto');
+  ok(/pista:'Toca un tema/.test(pr) && /pista:'Toca una escena/.test(lee('js/intros.js')), 'la pista dice que se pueden tocar');
+}
+
 suite('Bienvenida');
 const { debeMostrarBienvenida: dmb } = cargar(['debeMostrarBienvenida'], ['js/datos.js']);
 const vacio = { set: cleanSet(null), prog: {} };
