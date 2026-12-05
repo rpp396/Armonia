@@ -21,6 +21,10 @@ const ivTxt=(a,b)=>{ const x=intervalo(nota(a),nota(b)); return x.num+x.cal; };
 const ivSemis=(a,b)=>intervalo(nota(a),nota(b)).semis;
 const ac=(f,tipo)=>acorde(nota(f),tipo), cifDe=(f,tipo)=>cifrado(ac(f,tipo));
 const DO=nota('do'), LA=nota('la');
+// los acordes de C y G bajo la melodía (tema IV)
+const NFM_C=['do4','mi4','sol4'], NFM_G=['re4','sol4','si4'];
+// el acorde que sigue sonando, dibujado otra vez bajo la nota siguiente de la melodía
+const sigue=(xs,s,d)=>inA(xs,s,d).map(n=>({...n,liga:true}));
 // el final de la menor natural, armónica y melódica (tema VI)
 const MENORES=[['sol4','la4'],['sol#4','la4'],['fa#4','sol#4','la4']];
 const inv7=e=>e===3?arriba8(disponer(ac('do','maj7'),3)):disponer(ac('do','maj7'),e);
@@ -106,27 +110,33 @@ const INTROS={
         textos:[0,1,2,3].flatMap(e=>[inT(0.75+e*1.75,cifrado(ac('do','maj7'),e),e*7,null,'arriba'),inT(0.75+e*1.75,bcDe(inv7(e)),e*7,'a')]),
         sonido:[0,1,2,3].map(e=>inS(e*0.7,inv7(e),e===3?1.4:0.7))},
     ]},
-  4:{curso:'Tema IV',titulo:tituloTema(4),subtitulo:'Notas que no son del acorde, sobre C y G.',
-    inicio:'Pulsa «Escuchar»: en unos once segundos, cuatro notas con función melódica.',
+  4:{curso:'Tema IV',titulo:tituloTema(4),subtitulo:'Notas de la melodía que no son del acorde, sobre C y G.',
+    inicio:'Pulsa «Escuchar»: en unos once segundos, cuatro notas con función melódica, con el acorde debajo.',
     cierre:{titulo:CIERRE,detalle:'Cada una se reconoce por cómo llega y cómo sale: por grado conjunto, por salto o ligada.'},
     fin:10.2, final:inA(['do4','mi4','sol4'],3.5,0,'a').map((n,i)=>({...n,d:i})),
+    // el acorde va dibujado debajo de cada nota de la melodía (NFM_C, NFM_G; repetido con sigue() mientras suena) y suena con su bajo;
+    // la nota con función melódica, en azul
     gestos:[
-      {t:0,marca:'De paso',etiqueta:'Nota de paso',titulo:'Une dos notas del acorde',cifra:cifDe('do','M'),detalle:'mi – fa – sol: el fa va de paso, por grado conjunto',
-        notas:[inN('mi4',1.5,0),inN('fa4',3.5,4,'a'),inN('sol4',5.5,8)],textos:[inT(3.5,'paso',4,'a')],
-        sonido:[inS(0,['do3','mi3','sol3'],1.7,{v:0.6,r:'bass'}),inS(0,'mi4',0.4),inS(0.4,'fa4',0.4),inS(0.8,'sol4',0.9)]},
-      {t:2.6,marca:'Bordadura',etiqueta:'Bordadura',titulo:'Sale y vuelve a la misma nota',cifra:cifDe('do','M'),detalle:'sol – la – sol: el la borda el sol',
-        notas:[inN('sol4',1.5,0),inN('la4',3.5,4,'a'),inN('sol4',5.5,8)],textos:[inT(3.5,'bordadura',4,'a')],
-        sonido:[inS(0,['do3','mi3','sol3'],1.7,{v:0.6,r:'bass'}),inS(0,'sol4',0.4),inS(0.4,'la4',0.4),inS(0.8,'sol4',0.9)]},
+      {t:0,marca:'De paso',etiqueta:'Nota de paso',titulo:'Une dos notas del acorde',cifra:cifDe('do','M'),
+        detalle:'mi – fa – sol sobre C: el fa no es del acorde y va de paso, por grado conjunto',
+        notas:[...inA(NFM_C,1.5,0),inN('mi5',1.5,0),...sigue(NFM_C,3.5,4),inN('fa5',3.5,4,'a'),...sigue(NFM_C,5.5,8),inN('sol5',5.5,8)],
+        textos:[inT(1.5,cifDe('do','M'),0,null,'arriba'),inT(3.5,'paso',4,'a')],
+        sonido:[...inAc(0,'do3',NFM_C,1.7),inS(0,'mi5',0.4),inS(0.4,'fa5',0.4),inS(0.8,'sol5',0.9)]},
+      {t:2.6,marca:'Bordadura',etiqueta:'Bordadura',titulo:'Sale y vuelve a la misma nota',cifra:cifDe('do','M'),
+        detalle:'mi – fa – mi sobre C: el fa no es del acorde y borda el mi',
+        notas:[...inA(NFM_C,1.5,0),inN('mi5',1.5,0),...sigue(NFM_C,3.5,4),inN('fa5',3.5,4,'a'),...sigue(NFM_C,5.5,8),inN('mi5',5.5,8)],
+        textos:[inT(1.5,cifDe('do','M'),0,null,'arriba'),inT(3.5,'bordadura',4,'a')],
+        sonido:[...inAc(0,'do3',NFM_C,1.7),inS(0,'mi5',0.4),inS(0.4,'fa5',0.4),inS(0.8,'mi5',0.9)]},
       {t:5.2,marca:'Suspensión',etiqueta:'Suspensión',titulo:'Se queda y luego baja',cifra:`${cifDe('do','M')} → ${cifDe('sol','M')}`,
-        detalle:'el do de C se mantiene sobre G y resuelve bajando a si',
-        notas:[inN('do5',1.5,0),{...inN('do5',3.5,6,'a'),liga:true},inN('si4',5.5,12)],   // liga: la misma nota, que sigue sonando
-        textos:[inT(1.5,cifDe('do','M'),0,null,'arriba'),inT(4.5,cifDe('sol','M'),6,null,'arriba'),inT(3.5,'suspensión',6,'a')],
-        sonido:[inS(0,['do3','mi3','sol3'],0.6,{v:0.6,r:'bass'}),inS(0.6,['sol2','si2','re3'],1.6,{v:0.6,r:'bass'}),inS(0,'do5',1.2),inS(1.2,'si4',1)]},
+        detalle:'el do de C se mantiene sobre G, donde no es del acorde, y resuelve bajando a si',
+        notas:[...inA(NFM_C,1.5,0),inN('do5',1.5,0),...inA(NFM_G,3.5,6),{...inN('do5',3.5,6,'a'),liga:true},...sigue(['re4','sol4'],5.5,12),inN('si4',5.5,12)],   // liga: la misma nota, que sigue sonando
+        textos:[inT(1.5,cifDe('do','M'),0,null,'arriba'),inT(3.5,cifDe('sol','M'),6,null,'arriba'),inT(3.5,'suspensión',6,'a')],
+        sonido:[...inAc(0,'do3',NFM_C,0.6),...inAc(0.6,'sol2',NFM_G,1.6),inS(0,'do5',1.2),inS(1.2,'si4',1)]},
       {t:7.8,marca:'Anticipación',etiqueta:'Anticipación',titulo:'Llega antes que su acorde',cifra:`${cifDe('sol','M')} → ${cifDe('do','M')}`,
-        detalle:'el do suena sobre G, antes de que llegue C',
-        notas:[inN('re5',1.5,0),inN('do5',3.5,6,'a'),inN('do5',5.5,10)],
-        textos:[inT(2.5,cifDe('sol','M'),0,null,'arriba'),inT(5.5,cifDe('do','M'),10,null,'arriba'),inT(3.5,'anticipación',6,'a')],
-        sonido:[inS(0,['sol2','si2','re3'],1,{v:0.6,r:'bass'}),inS(1,['do3','mi3','sol3'],1.6,{v:0.6,r:'bass'}),inS(0,'re5',0.6),inS(0.6,'do5',0.4),inS(1,'do5',1.3)]},
+        detalle:'el do suena sobre G, donde no es del acorde, antes de que llegue C',
+        notas:[...inA(NFM_G,1.5,0),inN('re5',1.5,0),...sigue(NFM_G,3.5,6),inN('do5',3.5,6,'a'),...inA(NFM_C,5.5,10),inN('do5',5.5,10)],
+        textos:[inT(1.5,cifDe('sol','M'),0,null,'arriba'),inT(5.5,cifDe('do','M'),10,null,'arriba'),inT(3.5,'anticipación',6,'a')],
+        sonido:[...inAc(0,'sol2',NFM_G,1),...inAc(1,'do3',NFM_C,1.6),inS(0,'re5',0.6),inS(0.6,'do5',0.4),inS(1,'do5',1.3)]},
     ]},
   5:{curso:'Tema V',titulo:tituloTema(5),subtitulo:'Notas por encima de la séptima, sobre Cmaj7.',
     inicio:'Pulsa «Escuchar»: en unos diez segundos, la cáscara del acorde y tres tensiones encima.',
