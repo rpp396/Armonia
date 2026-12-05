@@ -255,7 +255,7 @@ const INTROS={
 // el guion para el reproductor: la fila de marcas son las escenas y cada gesto marca la suya
 function guionIntro(n){ const I=INTROS[n]; if(!I) return null;
   const gestos=I.gestos.map((g,i)=>({...g,nums:[i+1]}));
-  return {...I,gestos,sin:'Ir al tema sin escucharla',marcasAria:'Las escenas de la introducción',
+  return {...I,gestos,sin:'Saltear la introducción',marcasAria:'Las escenas de la introducción',
     marcas:()=>gestos.map(g=>`<span class="esc">${esc(g.marca)}</span>`)}; }
 const hayIntro=n=>has(INTROS,n);
 
