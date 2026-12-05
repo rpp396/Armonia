@@ -6,7 +6,7 @@
 'use strict';
 
 /* ---------- Los gestos ---------- */
-// st: paso diatónico (do4 = 28; la línea superior, fa5, = 38); s: casilla (0 a 7); d: retraso visual en décimas de segundo (clase pr-dN);
+// st: paso diatónico (do4 = 28; la línea superior, fa5, = 38); s: casilla (0 a 7); d: retraso visual en décimas de segundo (clase pr-dN, de 0 a 24);
 // c: color (t tinta, a azul, r rojo). sonido: [{t, m:[midi], d, v, r}], el formato de las secuencias de la app.
 const PRESENTACION=[
   {nums:[1],t:0,etiqueta:'Tema I',titulo:'Intervalos',cifra:'5j',detalle:'do – sol, 7 semitonos',
@@ -55,15 +55,22 @@ function pautaBase(){
   return `<svg class="pr-base" viewBox="0 0 ${PR_W} ${PR_H}" aria-hidden="true" focusable="false">${lin}
     <path class="pr-clave" pathLength="1" transform="translate(3.5 ${PR_TOP+3*PR_SP}) scale(${k.toFixed(4)})" d="${GLYPHS.gClef.d}"/></svg>`;
 }
-// notas: {st, s, d, c, alt?}: c es t (tinta), a (azul), r (rojo) o g (tenue); alt, la alteración (−1 ♭, 0 ♮, 1 ♯), se dibuja delante.
-// textos: {s, txt, d, pos: 'abajo' | 'arriba', c?}: un rótulo corto centrado en la casilla s, debajo o encima del pentagrama.
+// notas: {st, s, d, c, alt?}: c es t (tinta), a (azul), r (rojo) o g (tenue); alt, la alteración (−2 a 2), se dibuja delante.
+// Las notas de la misma casilla forman un acorde: la de arriba de una segunda se desplaza a la derecha y las alteraciones
+// que chocarían se reparten en columnas. textos: {s, txt, d, pos: 'abajo' | 'arriba', c?}: un rótulo corto centrado en la casilla s.
 function pautaNotas(notas,textos=[]){
-  const rx=PR_SP*0.67, ry=PR_SP*0.49;
-  const g=notas.map(n=>{ const x=prX(n.s), y=prY(n.st);
+  const rx=PR_SP*0.67, ry=PR_SP*0.49, dx=new Map(), col=new Map();
+  for(const s of new Set(notas.map(n=>n.s))){
+    const gr=notas.filter(n=>n.s===s).sort((a,b)=>a.st-b.st);
+    gr.forEach((n,i)=>{ if(i&&n.st-gr[i-1].st===1&&!dx.get(gr[i-1])) dx.set(n,rx*1.9); });
+    const puestas=[]; for(const n of gr.filter(n=>Number.isInteger(n.alt)).reverse()){ let c=0;
+      while(puestas.some(p=>p.c===c&&Math.abs(p.st-n.st)<6)) c++; puestas.push({st:n.st,c}); col.set(n,c); }
+  }
+  const g=notas.map(n=>{ const x0=prX(n.s), x=+(x0+(dx.get(n)||0)).toFixed(1), y=prY(n.st), xa=x0-rx*1.7, xb=x+rx*1.7;
     // líneas adicionales: por debajo desde el do4 (st 28) y por encima desde el la5 (st 40)
-    let ad=''; for(let l=28;l>=n.st;l-=2) ad+=`<path class="pr-ad" d="M${(x-rx*1.7).toFixed(1)} ${prY(l)}H${(x+rx*1.7).toFixed(1)}"/>`;
-    for(let l=40;l<=n.st;l+=2) ad+=`<path class="pr-ad" d="M${(x-rx*1.7).toFixed(1)} ${prY(l)}H${(x+rx*1.7).toFixed(1)}"/>`;
-    const alt=Number.isInteger(n.alt)&&n.alt>=-1&&n.alt<=1?`<g class="pr-alt pr-f${n.c}">${accSVG(n.alt,x-rx*1.25-PR_SP*0.2,y,PR_SP*0.9)}</g>`:'';
+    let ad=''; for(let l=28;l>=n.st;l-=2) ad+=`<path class="pr-ad" d="M${xa.toFixed(1)} ${prY(l)}H${xb.toFixed(1)}"/>`;
+    for(let l=40;l<=n.st;l+=2) ad+=`<path class="pr-ad" d="M${xa.toFixed(1)} ${prY(l)}H${xb.toFixed(1)}"/>`;
+    const alt=Number.isInteger(n.alt)&&n.alt>=-2&&n.alt<=2?`<g class="pr-alt pr-f${n.c}">${accSVG(n.alt,x0-rx*1.25-PR_SP*0.2-(col.get(n)||0)*PR_SP*1.45,y,PR_SP*0.9)}</g>`:'';
     return `<g class="pr-n pr-d${n.d}">${ad}${alt}<ellipse class="pr-${n.c}" cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" transform="rotate(-18 ${x} ${y})"/></g>`; }).join('');
   const tx=textos.map(t=>`<g class="pr-n pr-d${t.d}"><text class="pr-tx${t.c?' pr-tx-'+t.c:''}" x="${prX(t.s)}" y="${t.pos==='arriba'?8:PR_H-2}" text-anchor="middle">${esc(t.txt)}</text></g>`).join('');
   return `<svg class="pr-notas" viewBox="0 0 ${PR_W} ${PR_H}" aria-hidden="true" focusable="false">${g}${tx}</svg>`;
@@ -74,7 +81,8 @@ function pautaNotas(notas,textos=[]){
 // desde: a dónde vuelve el foco; anim: la animación de la barra de avance
 const P={guion:GUION_PRES,fase:'inicio',paso:0,relojes:[],alCerrar:null,desde:null,anim:null};
 const sinMovimiento=()=>typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-function prRotulo(g){ return `<p class="pr-et">${esc(g.etiqueta)}</p><p class="pr-tt">${esc(g.titulo)}</p><p class="pr-dt"><span class="cif">${esc(g.cifra)}</span> · ${esc(g.detalle)}</p>`; }
+// cifraHtml (opcional, ya escapado): el cifrado con superíndices, p. ej. el de cifradoEstructura
+function prRotulo(g){ return `<p class="pr-et">${esc(g.etiqueta)}</p><p class="pr-tt">${esc(g.titulo)}</p><p class="pr-dt"><span class="cif">${g.cifraHtml||esc(g.cifra)}</span> · ${esc(g.detalle)}</p>`; }
 function prPintar(){
   const d=$('#pres'), G=P.guion, g=G.gestos[P.paso], sonando=P.fase==='sonando', fin=P.fase==='fin';
   $('#prNotas').innerHTML=sonando?pautaNotas(g.notas,g.textos):fin?pautaNotas(G.final,G.finalTextos):'';
