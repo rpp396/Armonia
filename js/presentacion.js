@@ -43,7 +43,7 @@ const secPresentacion=()=>secGuion(PRESENTACION);
 // el guion de la presentación; las marcas son los nueve temas en romanos (ROMANOS está en interfaz.js: se lee al abrir)
 const GUION_PRES={curso:'Curso de armonía',titulo:'Dictado Armónico',subtitulo:'De los intervalos a las funciones, en Do mayor.',
   marcasAria:'Los nueve temas del curso', marcas:()=>ROMANOS.map((r,i)=>`<span class="rom" aria-hidden="true">${r}</span><span class="sr-only">Tema ${i+1}</span>`),
-  gestos:PRESENTACION, fin:PR_FIN, final:PR_FINAL, sin:'Entrar sin sonido',
+  gestos:PRESENTACION, fin:PR_FIN, final:PR_FINAL, sin:'Saltear la presentación',
   inicio:'Pulsa «Escuchar»: en unos diez segundos suenan los nueve temas del curso, uno tras otro.',
   cierre:{titulo:'Te damos la bienvenida',detalle:'De una quinta justa a la resolución del tritono: todo eso vas a practicar, de teoría y de oído.'}};
 
@@ -127,7 +127,7 @@ function iniciarPresentacion(){
     if(b.id==='prEscuchar'||b.id==='prOtra') prEscuchar();
     else if(b.id==='prSaltar'){ prParar(); prFin(true); }
     else if(b.id==='prSin'||b.id==='prEmpezar') d.close(b.id); });
-  // Esc, «Entrar sin sonido» o «Empezar»: se detiene el sonido, vuelve el foco y, si toca, se hace lo siguiente (abrir la guía…)
+  // Esc, «Saltear la presentación» o «Empezar»: se detiene el sonido, vuelve el foco y, si toca, se hace lo siguiente (abrir la guía…)
   d.addEventListener('close',()=>{ prParar(); P.fase='inicio'; d.classList.remove('sonando'); if(P.anim){ P.anim.cancel(); P.anim=null; }
     const f=P.desde&&P.desde.isConnected?P.desde:$('#app'), sigue=P.alCerrar; P.alCerrar=null;
     if(sigue) sigue(); else f.focus({preventScroll:true}); });
