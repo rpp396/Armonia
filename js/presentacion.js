@@ -43,7 +43,7 @@ const secPresentacion=()=>secGuion(PRESENTACION);
 // el guion de la presentación; las marcas son los nueve temas en romanos (ROMANOS está en interfaz.js: se lee al abrir)
 const GUION_PRES={curso:'Curso de armonía',titulo:'Dictado Armónico',subtitulo:'De los intervalos a las funciones, en Do mayor.',
   marcasAria:'Los nueve temas del curso', marcas:()=>ROMANOS.map((r,i)=>`<span class="rom" aria-hidden="true">${r}</span><span class="sr-only">Tema ${i+1}</span>`),
-  gestos:PRESENTACION, fin:PR_FIN, final:PR_FINAL, sin:'Saltear la presentación',
+  gestos:PRESENTACION, fin:PR_FIN, final:PR_FINAL, sin:'Saltear la presentación', pista:'Toca un tema para volver a verlo y escucharlo.',
   inicio:'Pulsa «Escuchar»: en unos diez segundos suenan los nueve temas del curso, uno tras otro.',
   cierre:{titulo:'Te damos la bienvenida',detalle:'De una quinta justa a la resolución del tritono: todo eso vas a practicar, de teoría y de oído.'}};
 
@@ -77,31 +77,34 @@ function pautaNotas(notas,textos=[]){
 }
 
 /* ---------- El diálogo ---------- */
-// guion: la animación abierta; fase: inicio | sonando | fin; alCerrar: lo que se hace al cerrarla (en la primera visita, abrir la guía);
-// desde: a dónde vuelve el foco; anim: la animación de la barra de avance
+// guion: la animación abierta; fase: inicio | sonando (todo el guion) | solo (un gesto, al tocar su marca) | pausa (el gesto tocado ya
+// sonó y sigue a la vista) | fin; alCerrar: lo que se hace al cerrarla (en la primera visita, abrir la guía); desde: a dónde vuelve
+// el foco; anim: la animación de la barra de avance
 const P={guion:GUION_PRES,fase:'inicio',paso:0,relojes:[],alCerrar:null,desde:null,anim:null};
 const sinMovimiento=()=>typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 // cifraHtml (opcional, ya escapado): el cifrado con superíndices, p. ej. el de cifradoEstructura
 function prRotulo(g){ return `<p class="pr-et">${esc(g.etiqueta)}</p><p class="pr-tt">${esc(g.titulo)}</p><p class="pr-dt"><span class="cif">${g.cifraHtml||esc(g.cifra)}</span> · ${esc(g.detalle)}</p>`; }
 function prPintar(){
-  const d=$('#pres'), G=P.guion, g=G.gestos[P.paso], sonando=P.fase==='sonando', fin=P.fase==='fin';
-  $('#prNotas').innerHTML=sonando?pautaNotas(g.notas,g.textos):fin?pautaNotas(G.final,G.finalTextos):'';
+  const d=$('#pres'), G=P.guion, g=G.gestos[P.paso], suena=P.fase==='sonando'||P.fase==='solo', escena=suena||P.fase==='pausa', fin=P.fase==='fin';
+  $('#prNotas').innerHTML=escena?pautaNotas(g.notas,g.textos):fin?pautaNotas(G.final,G.finalTextos):'';
   $$('#prNums li').forEach((li,k)=>{ const i=G.gestos.findIndex(x=>x.nums.includes(k+1));
-    li.className=fin?'hecho':sonando?(i===P.paso?'actual':i<P.paso?'hecho':''):''; });
-  $('#prRot').innerHTML=sonando?prRotulo(g)
-    :fin?`<p class="pr-tt">${esc(G.cierre.titulo)}</p><p class="pr-dt">${esc(G.cierre.detalle)}</p>`
-    :`<p class="pr-dt">${esc(G.inicio)}</p>`;
-  $('#prSaltar').hidden=!sonando; $('#prIni').hidden=P.fase!=='inicio'; $('#prFinB').hidden=!fin;
-  // la barra avanza desde el primer gesto hasta la pantalla final; sin movimiento, se queda a medias mientras suena
+    li.className=fin?'hecho':P.fase==='sonando'?(i===P.paso?'actual':i<P.paso?'hecho':''):escena?(i===P.paso?'actual':''):''; });
+  const pista=G.pista&&!suena?`<p class="pr-pista">${esc(G.pista)}</p>`:'';
+  $('#prRot').innerHTML=escena?prRotulo(g)+pista
+    :fin?`<p class="pr-tt">${esc(G.cierre.titulo)}</p><p class="pr-dt">${esc(G.cierre.detalle)}</p>${pista}`
+    :`<p class="pr-dt">${esc(G.inicio)}</p>${pista}`;
+  $('#prSaltar').hidden=!suena; $('#prIni').hidden=P.fase!=='inicio'; $('#prFinB').hidden=!(fin||P.fase==='pausa');
+  // la barra avanza desde el primer gesto hasta la pantalla final (solo al escuchar todo); sin movimiento, se queda a medias mientras suena
   const b=$('#prBarra');
-  if(!sonando||P.paso===0){ if(P.anim){ P.anim.cancel(); P.anim=null; } b.classList.remove('corre'); }
-  if(sonando&&P.paso===0){ b.classList.add('corre');
+  if(P.fase!=='sonando'||P.paso===0){ if(P.anim){ P.anim.cancel(); P.anim=null; } b.classList.remove('corre'); }
+  if(P.fase==='sonando'&&P.paso===0){ b.classList.add('corre');
     if(!sinMovimiento()&&typeof b.animate==='function') P.anim=b.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:(G.fin-0.1)*1000,easing:'linear',fill:'forwards'}); }
   b.classList.toggle('lleno',fin);
-  d.classList.toggle('sonando',sonando);
+  d.classList.toggle('sonando',suena);
 }
 function prParar(){ P.relojes.forEach(clearTimeout); P.relojes=[]; detener(); }
-function prPaso(i){ P.fase='sonando'; P.paso=i; prPintar(); const g=P.guion.gestos[i]; say(`${g.etiqueta}: ${g.titulo}. ${g.cifra}, ${g.detalle}.`); }
+function prAnunciar(i){ const g=P.guion.gestos[i]; say(`${g.etiqueta}: ${g.titulo}. ${g.cifra}, ${g.detalle}.`); }
+function prPaso(i){ P.fase='sonando'; P.paso=i; prPintar(); prAnunciar(i); }
 function prFin(foco){ P.fase='fin'; prPintar(); say(P.guion===GUION_PRES?'Fin de la presentación.':'Fin de la introducción.'); if(foco) $('#prEmpezar').focus(); }
 function prEscuchar(){
   const G=P.guion; prParar(); tocar(secGuion(G.gestos));   // sin audio, la animación sigue igual
@@ -109,13 +112,22 @@ function prEscuchar(){
   prPaso(0); G.gestos.forEach((g,i)=>{ if(i) P.relojes.push(setTimeout(()=>prPaso(i),g.t*1000+90)); });
   P.relojes.push(setTimeout(()=>prFin(true),G.fin*1000+90));
 }
+// al tocar una marca (un tema de la presentación, una escena de una intro): solo ese gesto, que se queda a la vista al terminar
+function prSolo(i){
+  const g=P.guion.gestos[i]; if(!g) return; prParar(); tocar(secGuion([{...g,t:0}]));
+  P.fase='solo'; P.paso=i; prPintar(); prAnunciar(i);
+  const dur=Math.max(...g.sonido.map(e=>e.t+e.d));
+  P.relojes.push(setTimeout(()=>{ P.fase='pausa'; prPintar(); },dur*1000+90));
+}
 // abre un guion (la presentación o la introducción de un tema)
 function abrirAnimacion(G,alCerrar){
   const d=$('#pres'); if(d.open) return; const a=document.activeElement;
   P.desde=a&&a!==document.body&&!d.contains(a)?a:null; P.alCerrar=alCerrar||null; P.guion=G; P.fase='inicio'; P.paso=0;
   $('#prCurso').textContent=G.curso; $('#prT').textContent=G.titulo; $('#prSub').textContent=G.subtitulo; $('#prSin').textContent=G.sin;
   const marcas=G.marcas(), ol=$('#prNums');
-  ol.setAttribute('aria-label',G.marcasAria); ol.className='pr-nums n'+marcas.length; ol.innerHTML=marcas.map(m=>`<li>${m}</li>`).join('');
+  // cada marca es un botón que vuelve a mostrar y tocar su gesto (en la presentación, VII y VIII comparten uno)
+  ol.setAttribute('aria-label',G.marcasAria); ol.className='pr-nums n'+marcas.length;
+  ol.innerHTML=marcas.map((m,k)=>`<li><button type="button" class="pr-marca" data-gesto="${G.gestos.findIndex(x=>x.nums.includes(k+1))}"><span class="sr-only">Escuchar: </span>${m}</button></li>`).join('');
   $('#prPauta').classList.remove('trazar'); void $('#prPauta').offsetWidth; $('#prPauta').classList.add('trazar');
   prPintar(); d.showModal(); $('#prT').focus();
 }
@@ -124,7 +136,8 @@ function iniciarPresentacion(){
   const d=$('#pres');
   $('#prBase').innerHTML=pautaBase();
   d.addEventListener('click',ev=>{ const b=ev.target.closest('button'); if(!b) return;
-    if(b.id==='prEscuchar'||b.id==='prOtra') prEscuchar();
+    if(b.hasAttribute('data-gesto')) prSolo(+b.dataset.gesto);
+    else if(b.id==='prEscuchar'||b.id==='prOtra') prEscuchar();
     else if(b.id==='prSaltar'){ prParar(); prFin(true); }
     else if(b.id==='prSin'||b.id==='prEmpezar') d.close(b.id); });
   // Esc, «Saltear la presentación» o «Empezar»: se detiene el sonido, vuelve el foco y, si toca, se hace lo siguiente (abrir la guía…)
