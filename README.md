@@ -31,6 +31,7 @@ Abre `index.html` en el navegador. Necesita a su lado `styles.css` y las carpeta
 - **Dictados con cadencia** (temas 7 a 9): se pueden escuchar más despacio y solo con el bajo.
 - **Sonido** sintetizado en el propio navegador (piano, piano eléctrico, guitarra, órgano o cuerdas).
 - **Presentación:** la primera vez, antes de la guía, una animación con sonido recorre los nueve temas en unos diez segundos; se vuelve a ver con «Ver la presentación», en la portada.
+- **Introducciones de los temas:** la primera vez que entras en un tema, una animación corta con sonido presenta sus ideas clave (por ahora, los temas I y IX); se repite con «Ver la introducción», junto al título del tema.
 - **Bienvenida:** la primera vez, una guía de cuatro pasos explica cómo funciona y deja elegidos el nivel y el sonido; se vuelve a abrir con «Cómo funciona», al pie.
 - **Accesible y privada:** se usa entera con teclado y lector de pantalla, y no hace ninguna petición a otros sitios.
 

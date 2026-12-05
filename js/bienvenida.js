@@ -46,7 +46,8 @@ function iniciarBienvenida(){
   d.addEventListener('close',()=>{
     const nivel=d.returnValue==='empezar'&&B.nivel; if(nivel) PROGRAMA.forEach(t=>{ store.set.nivel[t.n]=nivel; });
     store.set.visto=true; save(); if(nivel&&V.tema!==null) render();
-    const f=B.desde&&B.desde.isConnected?B.desde:$('#app'); f.focus({preventScroll:true}); });
+    const f=B.desde&&B.desde.isConnected?B.desde:$('#app'); f.focus({preventScroll:true});
+    mirarIntro(); });   // si la primera visita entró directamente en un tema, ahora sale su introducción
   // closedby="any" (cerrar pulsando fuera) aún no está en todos los navegadores: donde falta, se imita
   if(!('closedBy' in HTMLDialogElement.prototype)) d.addEventListener('click',ev=>{ if(ev.target!==d) return;
     const r=d.getBoundingClientRect(); if(ev.clientX<r.left||ev.clientX>r.right||ev.clientY<r.top||ev.clientY>r.bottom) d.close('fuera'); });

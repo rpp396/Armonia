@@ -34,7 +34,7 @@ function renderPortada(){
 function renderTema(){
   const t=PROGRAMA[V.tema-1], nv=nivelDe(V.tema);
   $('#app').innerHTML=`<nav aria-label="Navegación"><a class="volver" href="#/">← Todos los temas</a></nav>
-    <header class="th"><span class="tnum" aria-hidden="true">${ROMANOS[t.n-1]}</span><div><p class="tn">Tema ${t.n}</p><h2 id="hTema" tabindex="-1">${esc(t.titulo)}</h2></div></header>
+    <header class="th"><span class="tnum" aria-hidden="true">${ROMANOS[t.n-1]}</span><div><p class="tn">Tema ${t.n}</p><h2 id="hTema" tabindex="-1">${esc(t.titulo)}</h2></div>${hayIntro(t.n)?`<button type="button" class="btn play th-intro" data-intro>${icono('play')}<span>Ver la introducción</span></button>`:''}</header>
     <div class="niv" role="group" aria-labelledby="nivL"><span class="nivl" id="nivL">Dificultad</span>${NIVELES.map(([v,x])=>`<button type="button" class="nivb" data-nivel="${v}" aria-pressed="${v===nv}">${x}</button>`).join('')}</div>
     <div class="tabs" role="tablist" aria-label="Secciones del tema">${TABS.map(([k,x])=>`<button type="button" role="tab" id="tab-${k}" data-tab="${k}" aria-selected="${k===V.tab}" aria-controls="panel" tabindex="${k===V.tab?0:-1}">${x}</button>`).join('')}</div>
     <section id="panel" role="tabpanel" aria-labelledby="tab-${V.tab}"></section>`;
@@ -135,11 +135,17 @@ function render(){
   if(cambiaTema) V.sesion={n:0,ok:0};
   V.tema=r.tema; V.tab=r.tab; renderTema(); if(cambiaTema){ window.scrollTo(0,0); }
 }
+// la primera vez que se entra en un tema sale su introducción (si la tiene y no hay otro diálogo abierto); al cerrarla se guarda la marca
+function mirarIntro(){
+  const n=V.tema; if(n===null||!hayIntro(n)||$('dialog[open]')||!debeMostrarIntro(store,n,location.search)) return;
+  abrirIntro(n,()=>{ (store.set.intro||(store.set.intro={}))[n]=true; save(); const h=$('#hTema'); (h||$('#app')).focus({preventScroll:true}); });
+}
 function bind(){
-  window.addEventListener('hashchange',()=>{ render(); const h=$('#hTema'); if(h) h.focus({preventScroll:true}); });
+  window.addEventListener('hashchange',()=>{ render(); const h=$('#hTema'); if(h) h.focus({preventScroll:true}); mirarIntro(); });
   $('#app').addEventListener('click',ev=>{
     const b=ev.target.closest('button'); if(!b) return;
     if(b.hasAttribute('data-pres')){ abrirPresentacion(); return; }
+    if(b.hasAttribute('data-intro')){ abrirIntro(V.tema); return; }
     if(b.dataset.tab){ location.hash=`#/tema/${V.tema}/${b.dataset.tab}`; return; }
     if(b.dataset.nivel){ const n=intIn(+b.dataset.nivel,1,3,3); store.set.nivel[V.tema]=n; save(); $$('.nivb').forEach(c=>c.setAttribute('aria-pressed',String(c===b)));
       if(V.tab!=='resumen'){ chipsPct(); nuevo(); } say(`Nivel ${NIVELES[n-1][1].toLowerCase()}.`); return; }

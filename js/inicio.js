@@ -8,7 +8,8 @@ iniciarBienvenida();
 iniciarPresentacion();
 render();
 // la primera vez (sin la marca ni progreso, y sin ?semilla=) sale la presentación y, al cerrarla, la guía
-if(debeMostrarBienvenida(store,location.search)) abrirPresentacion(abrirBienvenida);
+// (si entra directamente en un tema, su introducción sale al cerrar la guía); si no, la introducción del tema, si toca
+if(debeMostrarBienvenida(store,location.search)) abrirPresentacion(abrirBienvenida); else mirarIntro();
 // al cargar las fuentes cambia el ancho de los textos de la partitura
 if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>{ if(V.tema!==null&&V.tab==='resumen') renderPanel(); });
 // instalable y sin conexión: solo al servir la app por http(s). Con file:// no se hace nada (el navegador rechaza el manifiesto de un archivo local
