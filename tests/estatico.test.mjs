@@ -40,6 +40,30 @@ eq(cleanSet({ visto: true }).visto, true, 'visto: true se conserva');
 for (const v of [false, 'true', 1, null, {}, [true]]) eq(has(cleanSet({ visto: v }), 'visto'), false, `visto: ${JSON.stringify(v)} se descarta`);
 eq(cleanSet({ snd: 'organ', visto: true }), { snd: 'organ', nivel: {}, tipo: {}, visto: true }, 'visto convive con los demás ajustes');
 
+// intro: las introducciones de los temas ya vistas; solo temas 1 a 9 con true estricto
+eq(cleanSet({ intro: { 1: true, 9: true } }).intro, { 1: true, 9: true }, 'intro: las marcas válidas se conservan');
+eq(cleanSet({ intro: { 0: true, 10: true, 2: 'true', 3: 1, x: true } }).intro, undefined, 'intro: temas fuera de 1 a 9 o valores que no son true se descartan');
+eq(has(cleanSet({ intro: [true, true] }), 'intro'), false, 'intro: una lista no vale');
+eq(cleanSet({ snd: 'organ' }), { snd: 'organ', nivel: {}, tipo: {} }, 'sin intro no se añade la clave');
+
+suite('Introducciones de los temas');
+{ const { debeMostrarIntro: dmi } = cargar(['debeMostrarIntro'], ['js/datos.js']);
+  eq(dmi({ set: cleanSet(null), prog: {} }, 1, ''), true, 'sale la primera vez');
+  eq(dmi({ set: cleanSet({ intro: { 1: true } }), prog: {} }, 1, ''), false, 'con la marca del tema no sale');
+  eq(dmi({ set: cleanSet({ intro: { 1: true } }), prog: {} }, 9, ''), true, 'la marca es de cada tema');
+  eq(dmi({ set: cleanSet(null), prog: { 't1-identificar': { n: 1, ok: 1 } } }, 1, ''), false, 'con progreso en el tema no sale');
+  eq(dmi({ set: cleanSet(null), prog: { 't1-identificar': { n: 1, ok: 1 } } }, 9, ''), true, 'el progreso de otro tema no cuenta');
+  eq(dmi({ set: cleanSet(null), prog: {} }, 1, '?semilla=4'), false, 'con ?semilla= no sale');
+  const ifz = lee('js/interfaz.js');
+  ok(/data-intro/.test(ifz) && /abrirIntro\(V\.tema\)/.test(ifz), 'se repite con «Ver la introducción»');
+  ok(/mirarIntro\(\)/.test(lee('js/inicio.js')) && /mirarIntro\(\)/.test(lee('js/bienvenida.js')) && /hashchange[^\n]*mirarIntro\(\)/.test(ifz), 'sale al entrar en un tema, también después de la guía');
+}
+
+{ const pr = lee('js/presentacion.js');
+  ok(/data-gesto/.test(pr) && /function prSolo/.test(pr) && /prSolo\(\+b\.dataset\.gesto\)/.test(pr), 'las marcas de la presentación y de las intros son botones que vuelven a tocar su gesto');
+  ok(/pista:'Toca un tema/.test(pr) && /pista:'Toca una escena/.test(lee('js/intros.js')), 'la pista dice que se pueden tocar');
+}
+
 suite('Bienvenida');
 const { debeMostrarBienvenida: dmb } = cargar(['debeMostrarBienvenida'], ['js/datos.js']);
 const vacio = { set: cleanSet(null), prog: {} };
