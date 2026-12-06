@@ -2,7 +2,8 @@ name: Publicar versión
 
 # Se dispara al subir una etiqueta que empiece por «v». La etiqueta tiene que seguir Semantic Versioning 2.0.0
 # («v» + MAYOR.MENOR.PARCHE, como v1.0.0, v1.1.0-beta.1) y ser mayor que todas las anteriores: si no, no se publica nada.
-# Pasa las pruebas, arma un .zip solo con lo que necesita la app y crea la release con las notas generadas.
+# Pasa las pruebas, arma un .zip solo con lo que necesita la app y crea la release con las notas generadas,
+# encabezadas por el enlace a la app publicada en GitHub Pages.
 on:
   push:
     tags:
@@ -46,6 +47,9 @@ jobs:
           # una versión con identificador preliminar (v1.2.0-beta.1) sale como versión preliminar
           PRE=""
           if [ "${{ steps.version.outputs.prerelease }}" = "true" ]; then PRE="--prerelease"; fi
+          # --notes va delante de las notas generadas: el enlace a la app sale arriba de todo
+          APP="https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/"
           gh release create "$GITHUB_REF_NAME" "$ZIP" \
             --title "Dictado Armónico ${GITHUB_REF_NAME#v}" \
+            --notes "**Usar la app en el navegador:** $APP" \
             --generate-notes --verify-tag $PRE

@@ -6,7 +6,9 @@ Es hermana de [DandeBook](https://github.com/rpp396/DandeBook) y [DandEtudeDuR](
 
 ## Uso
 
-Abre `index.html` en el navegador. Necesita a su lado `styles.css` y las carpetas `js/`, `fonts/` e `iconos/`. Funciona abriéndolo directamente (`file://`) o sirviendo la carpeta con cualquier servidor web; servida por http(s) se puede instalar como aplicación y funciona sin conexión. El progreso se guarda en el navegador y se puede exportar e importar (pie de página) para llevarlo a otro.
+**Se puede usar en línea en [rpp396.github.io/Armonia](https://rpp396.github.io/Armonia/)**, sin descargar nada. También se puede descargar el `.zip` de la última versión en [Releases](https://github.com/rpp396/Armonia/releases).
+
+Para usarla en local, abre `index.html` en el navegador. Necesita a su lado `styles.css` y las carpetas `js/`, `fonts/` e `iconos/`. Funciona abriéndolo directamente (`file://`) o sirviendo la carpeta con cualquier servidor web; servida por http(s) se puede instalar como aplicación y funciona sin conexión. El progreso se guarda en el navegador y se puede exportar e importar (pie de página) para llevarlo a otro.
 
 ## Qué incluye
 
