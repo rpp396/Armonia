@@ -10,6 +10,8 @@ const html = lee('index.html'), css = lee('styles.css'), js = scripts();
 suite('Archivos');
 ok(js.length >= 15 && js.every(f => fs.existsSync(path.join(ROOT, f))), 'todos los scripts de index.html existen');
 eq(js[js.length - 1], 'js/inicio.js', 'inicio.js es el último script');
+// sin defer el navegador baja los scripts de uno en uno (unos 6 s en la web publicada); con defer, todos a la vez y en orden
+ok((html.match(/<script /g) || []).length === js.length && [...html.matchAll(/<script [^>]*>/g)].every(m => /\sdefer>/.test(m[0])), 'todos los scripts llevan defer');
 ok(/Content-Security-Policy[^>]*default-src 'none'[^>]*script-src 'self'[^>]*style-src 'self'/.test(html), 'la CSP solo admite scripts y estilos propios');
 ok(!/<script(?![^>]*\bsrc=)/.test(html) && !/\son[a-z]+\s*=/.test(html) && !/\sstyle\s*=/.test(html), 'index.html no tiene scripts, manejadores ni estilos en línea');
 for (const f of [...js, 'styles.css', 'index.html']) { const t = lee(f).replace(/http:\/\/www\.w3\.org\/[^'"\s]*/g, '');
