@@ -10,7 +10,7 @@ export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '
 // orden de carga de index.html
 export function scripts() {
   const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
-  return [...html.matchAll(/<script src="([^"]+)"><\/script>/g)].map(m => m[1]);
+  return [...html.matchAll(/<script src="([^"]+)"(?: defer)?><\/script>/g)].map(m => m[1]);
 }
 
 // Carga los scripts indicados (por defecto, los que no necesitan navegador) y devuelve los nombres pedidos.

@@ -3,7 +3,7 @@
 // VERSION: así se instala una caché nueva y se borran las antiguas.
 // La prueba tests/estatico.test.mjs comprueba que ARCHIVOS coincide con los archivos reales.
 'use strict';
-const VERSION='dictado-armonico-v5';
+const VERSION='dictado-armonico-v6';
 const ARCHIVOS=[
   './',
   'index.html',
